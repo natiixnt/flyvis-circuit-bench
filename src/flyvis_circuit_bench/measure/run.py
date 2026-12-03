@@ -1,7 +1,7 @@
 """Re-measure one model: every method of the leaderboard and the ablation truth, file by file of the package.
 
     uv sync --extra measure
-    uv run fcb measure --what all --condition trained --model 000 --stimuli data/measurements-v1.1.0/stimuli_B.json
+    uv run fcb measure --what all --condition trained --model 000 --stimuli data/measurements-v1.1.1/stimuli_B.json
 
 Steps (`--what`), each writing the file of the measurement package with the same keys, so `fcb reproduce` and the
 tests can use it:

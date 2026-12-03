@@ -181,6 +181,56 @@ def test_package_name_has_no_study_code():
     assert bad == []
 
 
+VERSION_DOI = "10.5281/zenodo.24254600"
+CONCEPT_DOI = "10.5281/zenodo.24254599"
+REPRODUCE = "uv run fcb download && uv run fcb reproduce --data data/measurements-v1.1.1 --check"
+
+
+def test_citation_matches_the_archived_release():
+    """README BibTeX, CITATION.cff and the package version name the Zenodo record of tag v1.1.2."""
+    from flyvis_circuit_bench import __version__
+    from flyvis_circuit_bench.download import PACKAGE
+
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    assert f"version: {__version__}" in cff
+    assert __version__ == "1.1.2"
+    assert f"doi: {VERSION_DOI}" in cff
+    assert CONCEPT_DOI in cff
+    assert "version = {1.0.1}" not in cff
+    for name in ("README.md", "README.pl.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert "version = {1.0.1}" not in text
+        assert "version   = {v1.1.2}" in text
+        assert VERSION_DOI in text and CONCEPT_DOI in text
+        assert "will be added with the next release" not in text
+        assert "dodamy w następnym wydaniu" not in text
+        assert REPRODUCE in text
+        assert f"data/{PACKAGE}" in text
+        assert "data/measurements-v1.1.0" not in text
+        assert "data/measurements-v1.0.0" not in text
+
+
+def test_documented_data_path_is_what_download_writes():
+    from flyvis_circuit_bench.download import PACKAGE
+
+    assert PACKAGE == "measurements-v1.1.1"
+    paths = (
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "docs" / "methodology.md",
+        ROOT / "notebooks" / "score_your_method.ipynb",
+        ROOT / "src" / "flyvis_circuit_bench" / "score.py",
+        ROOT / "src" / "flyvis_circuit_bench" / "measure" / "run.py",
+    )
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        assert f"data/{PACKAGE}" in text or "download.PACKAGE" in text, path.name
+        assert "data/measurements-v1.1.0" not in text, path.name
+        assert "data/measurements-v1.0.0" not in text, path.name
+    notebook = (ROOT / "notebooks" / "score_your_method.ipynb").read_text(encoding="utf-8")
+    assert "38.5 MB" not in notebook
+    assert "download.PACKAGE" in notebook
+
+
 def test_no_priority_claims_and_one_sae():
     pattern = re.compile(r"\bfirst (?:benchmark|to)\b|\bSAEs\b", re.I)
     this = Path(__file__).name

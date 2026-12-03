@@ -34,7 +34,7 @@ tables are recomputed byte for byte.
    offers a method is in `flyvis_circuit_bench.score.method_inputs`; methods that need activations or gradients
    load the flyvis models (`uv sync --extra measure`).
 2. Save the scores (`numpy.savez("scores.npz", **{model_id: scores})`) and run
-   `uv run fcb score --data data/measurements-v1.0.0 --scores scores.npz --name "your method" --cost "what it needs"`.
+   `uv run fcb score --data data/measurements-v1.1.1 --scores scores.npz --name "your method" --cost "what it needs"`.
 3. Open a pull request that adds the printed row to the Leaderboard tables of `README.md` and `README.pl.md` (in
    AUROC order) and links the code that produces `scores.npz`. Say what the method needs (connectome only,
    weights, forward or backward passes) and whether it was tuned on these models.
