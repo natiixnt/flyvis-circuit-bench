@@ -1,7 +1,7 @@
 """The committed results are byte-for-byte what `fcb reproduce` computes from the real measurement package.
 
 Runs when the package is available: set FCB_DATA to its directory, or extract it to
-`data/measurements-v1.1.0` (what `fcb download` does). Skipped otherwise.
+`data/measurements-v1.1.1` (what `fcb download` writes). Skipped otherwise.
 """
 
 import json
@@ -39,10 +39,12 @@ TLDR_FACTS = ("share_P", "auroc_P", "share_S", "auroc_S", "p61_count_S", "share_
               "share_M1", "auroc_M1", "auroc_M5", "dd_top61",
               "auroc_act", "share_act", "auroc_S_act", "share_S_act")
 # Numbers in the README prose that are not results: versions, sizes, constants of the method, citation, years.
-NOT_RESULTS = {"1.0.0", "1.0.1", "1.1.0", "1.1.1", "38.5", "40.3", "31", "91", "121", "1000",
+NOT_RESULTS = {"1.0.0", "1.0.1", "1.1.0", "1.1.1", "1.1.2", "38.5", "40.3", "31", "91", "121", "1000",
                "3.11", "3.12", "3.13", "0.01", "0.5", "1132", "1140", "634", "2024", "2026",
                "604", "61", "10", "32", "40", "24", "16", "000", "004", "005", "009", "5", "4", "1", "0", "100%", "0%",
-               "20261101", "10%", "95%", "4.0", "440", "520"}
+               "20261101", "10%", "95%", "4.0", "440", "520",
+               # Zenodo record identifiers in the citation, not results.
+               "10.5281", "24254600", "24254599"}
 # Numbers quoted from other papers (docs/related_work.md gives the source and page of each).
 # FlyHack, Table 3 (p. 8): first-order EAP zero to zero; truth = top 20, 20 pairs. 0.974 and 0.777: mean ablation
 # (docs/v1.1/mean-ablation.md, research repository, not recomputed here).
@@ -195,12 +197,15 @@ def test_example_score_check_catches_a_changed_value():
 def test_readme_example_scores_what_the_readme_says(tmp_path, monkeypatch):
     """Runs the Python example of the README on the real package and scores it as `fcb score` does."""
     from flyvis_circuit_bench import score
+    from flyvis_circuit_bench.download import PACKAGE
     from flyvis_circuit_bench.report import f, readme_facts
 
     code = _code_blocks((ROOT / "README.md").read_text(encoding="utf-8"), "python")[0]
     monkeypatch.chdir(tmp_path)
     # the test runs the README example on the local package on purpose
-    exec(code.replace('"data/measurements-v1.1.0"', repr(str(DATA))), {})  # noqa: S102  # nosec B102
+    needle = f'"data/{PACKAGE}"'
+    assert needle in code
+    exec(code.replace(needle, repr(str(DATA))), {})  # noqa: S102  # nosec B102
     result = score.evaluate(score.load_scores(tmp_path / "my_method.npz"), DATA)
     assert f(result["AUROC"]["pooled"]["mean"]) == readme_facts(_results())["example_auroc"]
 

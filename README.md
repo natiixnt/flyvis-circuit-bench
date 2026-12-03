@@ -4,13 +4,33 @@
 of circuit-discovery methods against exact ablation ground truth in a connectome-constrained model of the fly
 visual system.</b></p>
 
+Ground truth is the change in the network response when each of the 604 cell-type-to-cell-type connection classes
+is switched off, in 10 trained [flyvis](https://github.com/TuragaLab/flyvis) models (Lappalainen et al., Nature
+2024). A method is a ranking of those classes that does not see the ablations.
+
 <p align="center">
   <a href="../../actions/workflows/ci.yml"><img alt="CI: GitHub Actions" src="https://github.com/natiixnt/flyvis-circuit-bench/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-blue"></a>
   <a href="LICENSE-data"><img alt="Data: CC BY 4.0" src="https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey"></a>
   <img alt="Python 3.11 to 3.13" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue">
+  <a href="https://doi.org/10.5281/zenodo.24254600"><img alt="DOI 10.5281/zenodo.24254600" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24254600.svg"></a>
   <a href="https://colab.research.google.com/github/natiixnt/flyvis-circuit-bench/blob/main/notebooks/score_your_method.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
 </p>
+
+**Headline, trained networks, 10 models.** Synapse count recovers **53%** of the achievable signal (AUROC
+0.763), the sum of |weights| **76%** (AUROC 0.878), one gradient **92%** (AUROC 0.961) and attribution patching
+**97%** (AUROC 0.987). These are the means in `results/results.json`. Intervals and the other methods are in the
+[leaderboard](#leaderboard).
+
+**Reproduce** the published tables, no GPU ([uv](https://docs.astral.sh/uv/)):
+
+```bash
+git clone https://github.com/natiixnt/flyvis-circuit-bench && cd flyvis-circuit-bench && uv run fcb download && uv run fcb reproduce --data data/measurements-v1.1.1 --check
+```
+
+That command fetches measurement package 1.1.1, checks its sha256 sums, rebuilds `results/results.json` and
+`docs/results.md`, and compares them byte for byte. Score a new ranking in the browser:
+[Open in Colab](https://colab.research.google.com/github/natiixnt/flyvis-circuit-bench/blob/main/notebooks/score_your_method.ipynb).
 
 <p align="center">
   <picture>
@@ -151,16 +171,10 @@ marked †; none changes a preregistered decision. `fcb reproduce` recomputes th
 
 ## Quickstart
 
-Results only, no GPU, about a minute on a laptop (needs [uv](https://docs.astral.sh/uv/)):
-
-```bash
-git clone https://github.com/natiixnt/flyvis-circuit-bench && cd flyvis-circuit-bench
-uv run fcb download                      # 40.3 MB measurement package 1.1.0, sha256-verified
-uv run fcb reproduce --data data/measurements-v1.1.0 --check
-```
-
-`reproduce` recomputes every table in [docs/results.md](docs/results.md) and
-[results/results.json](results/results.json) from the measurement files and checks they match byte for byte.
+The command under the title is the whole check (about a minute on a laptop). It downloads measurement package
+1.1.1, sha256-verified, into `data/measurements-v1.1.1`. `fcb reproduce --check` recomputes every table in
+[docs/results.md](docs/results.md) and [results/results.json](results/results.json) and compares them byte for
+byte. In a clone that does not have the package yet, `make quickstart` runs the same download and check.
 `uv run fcb figures` redraws the figures. Re-running the measurements themselves (`fcb measure`: the truth and
 every method of the leaderboard) needs flyvis and torch (`uv sync --extra measure`), see
 [docs/methodology.md](docs/methodology.md#re-measuring).
@@ -174,7 +188,7 @@ looking at the ablations. After the Quickstart:
 import numpy as np
 from flyvis_circuit_bench import score
 
-DATA = "data/measurements-v1.1.0"
+DATA = "data/measurements-v1.1.1"
 inputs = score.method_inputs(DATA)  # per model: cell types, synapse counts, weights, edges; no truth
 
 def my_method(x):  # one score per connection class
@@ -184,7 +198,7 @@ np.savez("my_method.npz", **{model: my_method(x) for model, x in inputs.items()}
 ```
 
 ```bash
-uv run fcb score --data data/measurements-v1.1.0 --scores my_method.npz --name "mean |weight| per edge"
+uv run fcb score --data data/measurements-v1.1.1 --scores my_method.npz --name "mean |weight| per edge"
 # scores 0.827 AUROC
 ```
 
@@ -276,12 +290,12 @@ pin down the dynamics: [docs/related_work.md](docs/related_work.md).
 ## Roadmap
 
 - **A second model family.** One trained ensemble is the weakest point of v1.0.0. Next: a whole-brain leaky
-  integrate-and-fire model of the fly built from the FlyWire connectome (Shiu et al., Nature 2024), with the same
-  ablation truth and the same leaderboard.
+  integrate-and-fire model of the fly built from the FlyWire connectome (Shiu et al.,
+  [Nature 2024](https://doi.org/10.1038/s41586-024-07763-9)), with the same ablation truth and the same leaderboard.
 - **Mean ablation in the package:** the mean-ablation measurements and their `fcb measure` step (today the result
   of v1.1 comes from the research repository and is not recomputed here).
-- **External time stamp** for the rules of the next study (OSF) before its data exist, and a Zenodo DOI for the
-  release.
+- **External time stamp** for the rules of the next study (OSF) before its data exist. Release v1.1.2 is archived
+  at [10.5281/zenodo.24254600](https://doi.org/10.5281/zenodo.24254600).
 - **Measurement code for the second stimulus set** (moving bars). v1.0.0 ships measurement code for the truth and
   for every method in the leaderboard (`fcb measure --what all`); the second stimulus set is only in the package.
 - **Your method.** Pull requests with new rows are welcome, see [Add your method](#add-your-method).
@@ -299,20 +313,27 @@ tests/                      unit tests, synthetic end-to-end tests, byte-identic
 
 ## Citation
 
-If you use the benchmark, the measurements or the code, please cite (see also [CITATION.cff](CITATION.cff)):
+If you use the benchmark, the measurements or the code, please cite release v1.1.2, the version archived on
+Zenodo (see also [CITATION.cff](CITATION.cff)). The version DOI is
+[10.5281/zenodo.24254600](https://doi.org/10.5281/zenodo.24254600). The concept DOI
+[10.5281/zenodo.24254599](https://doi.org/10.5281/zenodo.24254599) resolves to the latest archived version.
+The BibTeX below is the Zenodo export for the version record.
 
 ```bibtex
-@software{szczepanik_2026_flyvis_circuit_bench,
-  author  = {Szczepanik, Natalia},
-  title   = {flyvis-circuit-bench: a benchmark of circuit-discovery methods
-             against ablation ground truth in the flyvis connectome model},
-  year    = {2026},
-  version = {1.0.1},
-  url     = {https://github.com/natiixnt/flyvis-circuit-bench}
+@software{szczepanik_2026_24254600,
+  author    = {Szczepanik, Natalia},
+  title     = {flyvis-circuit-bench: a benchmark of circuit-discovery methods
+               against ablation ground truth in the flyvis connectome model},
+  month     = nov,
+  year      = {2026},
+  publisher = {Zenodo},
+  version   = {v1.1.2},
+  doi       = {10.5281/zenodo.24254600},
+  url       = {https://doi.org/10.5281/zenodo.24254600}
 }
 ```
 
-A DOI (Zenodo) will be added with the next release. Please also cite flyvis: Lappalainen, J. K. et al.
+Please also cite flyvis: Lappalainen, J. K. et al.
 Connectome-constrained networks predict neural activity across the fly visual system. *Nature* 634, 1132-1140
 (2024). https://doi.org/10.1038/s41586-024-07939-3
 

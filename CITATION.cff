@@ -17,7 +17,15 @@ date-released: 2026-11-15
 license: MIT
 repository-code: "https://github.com/natiixnt/flyvis-circuit-bench"
 url: "https://github.com/natiixnt/flyvis-circuit-bench"
-doi: 10.5281/zenodo.24254600  # release 1.1.2; concept DOI for all versions: 10.5281/zenodo.24254599
+# Version DOI of the Zenodo record for tag v1.1.2. The concept DOI resolves to the latest archived version.
+doi: 10.5281/zenodo.24254600
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24254600
+    description: Version DOI of release v1.1.2, the release archived on Zenodo and the one to cite.
+  - type: doi
+    value: 10.5281/zenodo.24254599
+    description: Concept DOI. Resolves to the latest archived version.
 keywords:
   - connectome
   - interpretability

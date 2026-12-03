@@ -8,6 +8,7 @@ and extracted only as regular files inside one directory (no links, no absolute 
 
 | version | supported |
 |---|---|
+| 1.1.x | yes |
 | 1.0.x | yes |
 
 ## Reporting a vulnerability
