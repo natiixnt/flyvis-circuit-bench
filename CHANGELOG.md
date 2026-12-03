@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Citation. The README and README.pl BibTeX cited version 1.0.1 and said a Zenodo DOI was still planned. Release
+  v1.1.2 is the archived version: version DOI 10.5281/zenodo.24254600, concept DOI 10.5281/zenodo.24254599
+  (`CITATION.cff`). The BibTeX is the Zenodo export for that record.
+- Reproduce path. `fcb download` fetches measurement package 1.1.1 and extracts `data/measurements-v1.1.1`. The
+  README, the Polish README, the Colab notebook, CONTRIBUTING and the re-measure command still pointed at package
+  1.1.0 (the notebook also said 38.5 MB, which is package 1.0.0), so the documented check and the notebook looked
+  in a directory the download does not create.
+- Security policy. The supported-versions table listed only 1.0.x. 1.1.x is the current release.
+- The security contact link in the issue template followed a GitHub docs URL that has moved. It now points at the
+  current page.
+
+### Changed
+
+- The top of both READMEs states what the benchmark measures, the four headline shares of signal from
+  `results/results.json`, one command that downloads the package and runs `fcb reproduce --check`, and the Colab
+  notebook.
+
 ## [1.1.2] - 2026-11-15
 
 ### Changed
